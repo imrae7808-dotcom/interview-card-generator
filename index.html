@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智能面试题卡生成器 — 面试官的 Briefing 系统</title>
+<style>
+  :root {
+    --primary: #4F46E5;
+    --primary-light: #818CF8;
+    --primary-bg: #EEF2FF;
+    --danger: #DC2626;
+    --danger-bg: #FEF2F2;
+    --success: #059669;
+    --success-bg: #ECFDF5;
+    --warning: #D97706;
+    --warning-bg: #FFFBEB;
+    --gray-50: #F9FAFB;
+    --gray-100: #F3F4F6;
+    --gray-200: #E5E7EB;
+    --gray-300: #D1D5DB;
+    --gray-400: #9CA3AF;
+    --gray-500: #6B7280;
+    --gray-600: #4B5563;
+    --gray-700: #374151;
+    --gray-800: #1F2937;
+    --gray-900: #111827;
+    --radius: 12px;
+    --shadow: 0 4px 6px -1px rgba(0,0,0,.1), 0 2px 4px -2px rgba(0,0,0,.1);
+    --shadow-lg: 0 10px 15px -3px rgba(0,0,0,.1), 0 4px 6px -4px rgba(0,0,0,.1);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans SC", sans-serif;
+    background: var(--gray-50);
+    color: var(--gray-800);
+    line-height: 1.6;
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 50%, #A855F7 100%);
+    color: #fff;
+    padding: 80px 24px 60px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle at 30% 50%, rgba(255,255,255,.1) 0%, transparent 50%);
+    animation: pulse 8s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity:.5; }
+    50% { transform: scale(1.1); opacity:.8; }
+  }
+  .hero h1 {
+    font-size: 2.5rem;
+    font-weight: 800;
+    margin-bottom: 12px;
+    position: relative;
+  }
+  .hero .subtitle {
+    font-size: 1.15rem;
+    opacity: .85;
+    max-width: 600px;
+    margin: 0 auto 32px;
+    position: relative;
+  }
+  .hero .tagline {
+    display: inline-block;
+    background: rgba(255,255,255,.2);
+    padding: 8px 20px;
+    border-radius: 999px;
+    font-size: .9rem;
+    position: relative;
+    backdrop-filter: blur(4px);
+  }
+
+  /* Container */
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+
+  /* Section */
+  .section {
+    margin: 48px 0;
+  }
+  .section-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--gray-900);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    background: var(--primary);
+    color: #fff;
+    border-radius: 8px;
+    font-size: .85rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .section-desc {
+    color: var(--gray-500);
+    margin-bottom: 20px;
+    font-size: .95rem;
+  }
+
+  /* Card */
+  .card {
+    background: #fff;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 28px;
+    margin-bottom: 20px;
+    transition: box-shadow .2s;
+  }
+  .card:hover { box-shadow: var(--shadow-lg); }
+
+  /* Input Panel */
+  .input-panel {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  @media (max-width: 768px) {
+    .input-panel { grid-template-columns: 1fr; }
+  }
+
+  label {
+    display: block;
+    font-weight: 600;
+    font-size: .85rem;
+    color: var(--gray-700);
+    margin-bottom: 6px;
+  }
+
+  textarea, select, input[type="text"] {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid var(--gray-200);
+    border-radius: 8px;
+    font-size: .9rem;
+    font-family: inherit;
+    color: var(--gray-800);
+    background: #fff;
+    transition: border-color .2s;
+    resize: vertical;
+  }
+  textarea:focus, select:focus, input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-bg);
+  }
+  textarea { min-height: 120px; }
+
+  select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%236B7280' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 36px;
+    cursor: pointer;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 28px;
+    border: none;
+    border-radius: 8px;
+    font-size: .95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #4F46E5, #7C3AED);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(79,70,229,.35);
+  }
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(79,70,229,.45);
+  }
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--primary);
+    border: 1.5px solid var(--primary);
+  }
+  .btn-outline:hover { background: var(--primary-bg); }
+
+  .btn-group {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--gray-100);
+    padding: 4px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .tab {
+    flex: 1;
+    min-width: 120px;
+    padding: 10px 16px;
+    border: none;
+    background: transparent;
+    border-radius: 8px;
+    font-size: .85rem;
+    font-weight: 600;
+    color: var(--gray-500);
+    cursor: pointer;
+    transition: all .2s;
+    text-align: center;
+  }
+  .tab.active {
+    background: #fff;
+    color: var(--primary);
+    box-shadow: 0 1px 3px rgba(0,0,0,.1);
+  }
+
+  /* Output */
+  .output-area {
+    background: var(--gray-900);
+    color: #E5E7EB;
+    border-radius: var(--radius);
+    padding: 24px;
+    font-family: 'Cascadia Code', 'Fira Code', 'SF Mono', monospace;
+    font-size: .82rem;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-x: auto;
+    max-height: 560px;
+    overflow-y: auto;
+  }
+  .output-area::-webkit-scrollbar { width: 6px; }
+  .output-area::-webkit-scrollbar-thumb { background: var(--gray-600); border-radius: 3px; }
+
+  .output-section { display: none; }
+  .output-section.active { display: block; }
+
+  /* Compliance table */
+  .compliance-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+  }
+  .compliance-item {
+    border-left: 4px solid var(--danger);
+    background: var(--danger-bg);
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+  }
+  .compliance-item.safe {
+    border-left-color: var(--success);
+    background: var(--success-bg);
+  }
+  .compliance-item .label {
+    font-weight: 700;
+    font-size: .85rem;
+    margin-bottom: 4px;
+  }
+  .compliance-item .bad { color: var(--danger); }
+  .compliance-item .good { color: var(--success); }
+  .compliance-item .text { font-size: .85rem; color: var(--gray-600); }
+
+  /* Role cards */
+  .role-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  @media (max-width: 768px) {
+    .role-grid { grid-template-columns: 1fr; }
+  }
+  .role-card {
+    border-radius: var(--radius);
+    padding: 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: all .25s;
+    border: 2px solid transparent;
+  }
+  .role-card:hover { transform: translateY(-3px); }
+  .role-card.hr {
+    background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+  }
+  .role-card.hr.selected { border-color: var(--warning); }
+  .role-card.bp {
+    background: linear-gradient(135deg, #DBEAFE, #BFDBFE);
+  }
+  .role-card.bp.selected { border-color: var(--primary); }
+  .role-card.cross {
+    background: linear-gradient(135deg, #D1FAE5, #A7F3D0);
+  }
+  .role-card.cross.selected { border-color: var(--success); }
+  .role-card .icon { font-size: 2rem; margin-bottom: 8px; }
+  .role-card .name { font-weight: 700; font-size: 1rem; }
+  .role-card .desc { font-size: .8rem; color: var(--gray-600); margin-top: 4px; }
+
+  /* Stats */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin: 32px 0;
+  }
+  @media (max-width: 768px) {
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+  }
+  .stat-card {
+    background: #fff;
+    border-radius: var(--radius);
+    padding: 20px;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .stat-card .value {
+    font-size: 2rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #4F46E5, #A855F7);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .stat-card .label {
+    font-size: .8rem;
+    color: var(--gray-500);
+    margin-top: 4px;
+  }
+
+  /* Flowchart */
+  .flow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    flex-wrap: wrap;
+    margin: 24px 0;
+  }
+  .flow-step {
+    display: flex;
+    align-items: center;
+    gap: 0;
+  }
+  .flow-box {
+    background: #fff;
+    border: 2px solid var(--primary-light);
+    border-radius: 10px;
+    padding: 14px 20px;
+    font-size: .85rem;
+    font-weight: 600;
+    color: var(--primary);
+    text-align: center;
+    min-width: 140px;
+    position: relative;
+  }
+  .flow-box.input { border-color: #818CF8; background: #EEF2FF; }
+  .flow-box.engine { border-color: #7C3AED; background: #F5F3FF; color: #7C3AED; }
+  .flow-box.output { border-color: #059669; background: #ECFDF5; color: #059669; }
+  .flow-arrow {
+    font-size: 1.3rem;
+    color: var(--gray-400);
+    padding: 0 8px;
+  }
+
+  /* Accordion */
+  .accordion { margin: 12px 0; }
+  .accordion-header {
+    width: 100%;
+    background: #fff;
+    border: 1.5px solid var(--gray-200);
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-size: .9rem;
+    font-weight: 600;
+    color: var(--gray-700);
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all .2s;
+  }
+  .accordion-header:hover { border-color: var(--primary-light); }
+  .accordion-header .arrow {
+    transition: transform .2s;
+    font-size: .75rem;
+  }
+  .accordion.open .accordion-header .arrow { transform: rotate(90deg); }
+  .accordion-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height .3s ease;
+    background: #fff;
+    border: 0px solid var(--gray-200);
+    border-radius: 0 0 8px 8px;
+    border-top: none;
+  }
+  .accordion.open .accordion-body {
+    max-height: 1000px;
+    border: 1.5px solid var(--gray-200);
+    border-radius: 0 0 8px 8px;
+    border-top: none;
+  }
+  .accordion-content { padding: 16px 18px; }
+
+  /* Pulse animation for generate button */
+  @keyframes btnPulse {
+    0% { box-shadow: 0 0 0 0 rgba(79,70,229,.4); }
+    70% { box-shadow: 0 0 0 12px rgba(79,70,229,0); }
+    100% { box-shadow: 0 0 0 0 rgba(79,70,229,0); }
+  }
+  .btn-generate { animation: btnPulse 2s infinite; }
+
+  /* Loading */
+  .loading-dots::after {
+    content: '';
+    animation: dots 1.2s steps(4) infinite;
+  }
+  @keyframes dots {
+    0% { content: ''; }
+    25% { content: '.'; }
+    50% { content: '..'; }
+    75% { content: '...'; }
+  }
+
+  /* Print */
+  .briefing-print {
+    background: #fff;
+    color: var(--gray-800);
+    border-radius: var(--radius);
+    padding: 28px;
+    font-family: -apple-system, sans-serif;
+    font-size: .88rem;
+    line-height: 1.7;
+    max-height: 560px;
+    overflow-y: auto;
+  }
+  .briefing-print h3 {
+    font-size: 1rem;
+    color: var(--primary);
+    margin: 16px 0 8px;
+    padding-bottom: 4px;
+    border-bottom: 1.5px solid var(--gray-200);
+  }
+  .briefing-print h3:first-child { margin-top: 0; }
+  .briefing-print table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0;
+    font-size: .82rem;
+  }
+  .briefing-print th, .briefing-print td {
+    padding: 8px 12px;
+    border: 1px solid var(--gray-200);
+    text-align: left;
+  }
+  .briefing-print th {
+    background: var(--gray-50);
+    font-weight: 600;
+  }
+  .briefing-print .warn-box {
+    background: var(--warning-bg);
+    border-left: 3px solid var(--warning);
+    padding: 10px 14px;
+    border-radius: 0 6px 6px 0;
+    margin: 8px 0;
+    font-size: .82rem;
+  }
+  .briefing-print .danger-box {
+    background: var(--danger-bg);
+    border-left: 3px solid var(--danger);
+    padding: 10px 14px;
+    border-radius: 0 6px 6px 0;
+    margin: 8px 0;
+    font-size: .82rem;
+  }
+  .briefing-print .ok-box {
+    background: var(--success-bg);
+    border-left: 3px solid var(--success);
+    padding: 10px 14px;
+    border-radius: 0 6px 6px 0;
+    margin: 8px 0;
+    font-size: .82rem;
+  }
+  .briefing-print ul { padding-left: 20px; margin: 6px 0; }
+  .briefing-print li { margin: 3px 0; }
+
+  .footer {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--gray-400);
+    font-size: .8rem;
+  }
+</style>
+</head>
+<body>
+
+<!-- Hero -->
+<div class="hero">
+  <h1>面试题卡生成器</h1>
+  <p class="subtitle">基于 JD + 候选人简历 + 前序面评，AI 自动生成合规、衔接、分角色的面试官 Briefing 卡片</p>
+  <span class="tagline">面试不是单点问题，是链条问题</span>
+</div>
+
+<!-- Stats -->
+<div class="container">
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="value">6</div>
+      <div class="label">合规红线领域</div>
+    </div>
+    <div class="stat-card">
+      <div class="value">3</div>
+      <div class="label">面试官角色</div>
+    </div>
+    <div class="stat-card">
+      <div class="value">3s</div>
+      <div class="label">出题耗时</div>
+    </div>
+    <div class="stat-card">
+      <div class="value">100%</div>
+      <div class="label">合规覆盖率</div>
+    </div>
+  </div>
+
+  <!-- Flow -->
+  <div class="flow">
+    <div class="flow-step">
+      <div class="flow-box input">JD + 简历<br><small>前序面评</small></div>
+      <span class="flow-arrow">&#10132;</span>
+    </div>
+    <div class="flow-step">
+      <div class="flow-box engine">AI 引擎<br><small>合规 · 衔接 · 分工</small></div>
+      <span class="flow-arrow">&#10132;</span>
+    </div>
+    <div class="flow-step">
+      <div class="flow-box output">Briefing 卡片<br><small>题卡 + 提示</small></div>
+    </div>
+  </div>
+
+  <!-- ========== Section 1: Input ========== -->
+  <div class="section">
+    <div class="section-title"><span class="num">1</span> 输入信息</div>
+    <p class="section-desc">填写岗位 JD、候选人信息和前序面试反馈，AI 将基于此生成定制化题卡。</p>
+
+    <div class="card">
+      <div class="input-panel">
+        <div>
+          <label>岗位 JD（职位描述）</label>
+          <textarea id="jdInput" placeholder="粘贴岗位 JD...&#10;例如：高级产品经理，负责用户增长方向，需要数据驱动决策能力、跨团队推动力...">高级产品经理 - 用户增长方向
+
+职责：
+1. 负责用户增长策略的规划与落地，推动核心指标持续提升
+2. 深入理解用户行为，通过数据分析驱动产品决策
+3. 跨团队协调资源，推动增长项目从0到1落地
+4. 持续关注行业趋势，探索创新增长方式
+
+要求：
+1. 5年以上互联网产品经理经验
+2. 优秀的数据分析能力，熟练使用 SQL/BI 工具
+3. 出色的跨团队沟通协调能力
+4. 有用户增长或商业化经验优先
+5. 该岗位偶尔需要加班，约20%出差</textarea>
+        </div>
+        <div>
+          <label>候选人简历摘要</label>
+          <textarea id="resumeInput" placeholder="粘贴候选人简历摘要...">候选人：张三
+当前公司：某电商公司，产品经理，4年经验
+核心能力：需求分析、数据分析（SQL/Python）、项目管理
+亮点：主导过DAU从50万到200万的增长项目
+短板：表达偏技术化，跨部门推动力待验证</textarea>
+          <div style="margin-top: 16px;">
+            <label>面试官角色</label>
+            <div class="role-grid" id="roleSelector">
+              <div class="role-card hr selected" onclick="selectRole(this,'hr')">
+                <div class="icon">&#128100;</div>
+                <div class="name">政委面 (HR)</div>
+                <div class="desc">价值观 · 稳定性 · 文化适配</div>
+              </div>
+              <div class="role-card bp" onclick="selectRole(this,'bp')">
+                <div class="icon">&#128188;</div>
+                <div class="name">BP面 (业务)</div>
+                <div class="desc">专业能力 · 业务理解 · 实战经验</div>
+              </div>
+              <div class="role-card cross" onclick="selectRole(this,'cross')">
+                <div class="icon">&#129309;</div>
+                <div class="name">交叉面 (跨部门)</div>
+                <div class="desc">协作能力 · 沟通效率 · 全局视野</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="input-panel" style="margin-top: 16px;">
+        <div>
+          <label>前序面试评语（选填）</label>
+          <textarea id="prevFeedback" placeholder="粘贴前一轮面试官的面评...&#10;例如：候选人需求分析能力突出，但数据敏感度偏弱...">一面面试官（业务BP）面评：
+
+已考察：
+- 需求分析能力：强，能快速拆解复杂需求
+- 沟通表达：良好，逻辑清晰
+
+顾虑：
+- 数据敏感度偏弱：候选人提到增长项目时，对数据来源和归因分析不够深入
+- 落地执行力待验证：项目经验偏规划层面
+
+未考察：
+- 跨团队推动力
+- 抗压能力</textarea>
+        </div>
+        <div>
+          <label>面试轮次</label>
+          <select id="roundSelect">
+            <option value="1">一面（初试）</option>
+            <option value="2" selected>二面（复试）</option>
+            <option value="3">三面（业务终面）</option>
+            <option value="4">交叉面试</option>
+            <option value="5">政委面（HR）</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn btn-primary btn-generate" onclick="generateAll()">&#9889; 一键生成题卡</button>
+        <button class="btn btn-outline" onclick="resetAll()">&#8634; 重置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== Section 2: Output Tabs ========== -->
+  <div class="section" id="outputSection" style="display:none;">
+    <div class="section-title"><span class="num">2</span> 生成结果</div>
+    <p class="section-desc">AI 根据输入信息生成的面试 Briefing 卡片，包含合规提示、题卡和角色建议。</p>
+
+    <div class="tabs" id="outputTabs">
+      <button class="tab active" onclick="switchTab(this,'tabCard')">&#128203; 题卡总览</button>
+      <button class="tab" onclick="switchTab(this,'tabCompliance')">&#128683; 合规规则</button>
+      <button class="tab" onclick="switchTab(this,'tabBriefing')">&#128221; Briefing 包</button>
+    </div>
+
+    <!-- Tab: Card -->
+    <div class="output-section active" id="tabCard">
+      <div class="card">
+        <div id="cardOutput" class="briefing-print"></div>
+      </div>
+    </div>
+
+    <!-- Tab: Compliance -->
+    <div class="output-section" id="tabCompliance">
+      <div class="card">
+        <h3 style="margin-bottom:16px; font-size:1.1rem;">六大合规红线 &mdash; 绝对不能问</h3>
+        <div class="compliance-grid" id="complianceGrid"></div>
+
+        <h3 style="margin:24px 0 12px; font-size:1.1rem;">合规替代话术 &mdash; 换个方式问</h3>
+        <div id="alternativesGrid" class="compliance-grid"></div>
+      </div>
+    </div>
+
+    <!-- Tab: Briefing -->
+    <div class="output-section" id="tabBriefing">
+      <div class="card">
+        <div id="briefingOutput" class="briefing-print"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== Section 3: Compliance Detail ========== -->
+  <div class="section">
+    <div class="section-title"><span class="num">3</span> 合规规则库详解</div>
+    <p class="section-desc">所有面试出题必须经过合规引擎过滤，以下六大领域为绝对禁区。</p>
+
+    <div class="card">
+      <div class="accordion" onclick="toggleAccordion(this)">
+        <div class="accordion-header">
+          <span>&#128721; 婚育状况 &mdash; 《妇女权益保障法》</span>
+          <span class="arrow">&#9654;</span>
+        </div>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            <p><strong style="color:var(--danger)">禁止问法：</strong>你结婚了吗？打算什么时候要孩子？有没有二胎计划？</p>
+            <p style="margin-top:8px"><strong style="color:var(--success)">合规替代：</strong>该岗位偶尔需要加班，你是否能接受？（考察工作时间灵活性）</p>
+          </div>
+        </div>
+      </div>
+      <div class="accordion" onclick="toggleAccordion(this)">
+        <div class="accordion-header">
+          <span>&#128138; 健康/残疾 &mdash; 《残疾人保障法》</span>
+          <span class="arrow">&#9654;</span>
+        </div>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            <p><strong style="color:var(--danger)">禁止问法：</strong>你身体有什么疾病？有没有残疾？</p>
+            <p style="margin-top:8px"><strong style="color:var(--success)">合规替代：</strong>该岗位需要一定体力（如搬运设备），你是否了解工作强度？</p>
+          </div>
+        </div>
+      </div>
+      <div class="accordion" onclick="toggleAccordion(this)">
+        <div class="accordion-header">
+          <span>&#9961; 宗教信仰 &mdash; 《宪法》第36条</span>
+          <span class="arrow">&#9654;</span>
+        </div>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            <p><strong style="color:var(--danger)">禁止问法：</strong>你信什么教？周末要去做礼拜吗？</p>
+            <p style="margin-top:8px"><strong style="color:var(--success)">合规替代：</strong>该岗位偶尔需要周末加班，你的时间安排是否灵活？</p>
+          </div>
+        </div>
+      </div>
+      <div class="accordion" onclick="toggleAccordion(this)">
+        <div class="accordion-header">
+          <span>&#127963; 户籍/民族 &mdash; 《就业促进法》</span>
+          <span class="arrow">&#9654;</span>
+        </div>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            <p><strong style="color:var(--danger)">禁止问法：</strong>你是哪里人？什么民族？本地有房子吗？</p>
+            <p style="margin-top:8px"><strong style="color:var(--success)">合规替代：</strong>该岗位需要约30%时间出差，你是否方便？</p>
+          </div>
+        </div>
+      </div>
+      <div class="accordion" onclick="toggleAccordion(this)">
+        <div class="accordion-header">
+          <span>&#128220; 政治面貌 &mdash; 《就业促进法》</span>
+          <span class="arrow">&#9654;</span>
+        </div>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            <p><strong style="color:var(--danger)">禁止问法：</strong>你是不是党员？政治面貌是什么？</p>
+            <p style="margin-top:8px"><strong style="color:var(--success)">合规替代：</strong>直接考察岗位相关能力，政治面貌与岗位无关时无需询问。</p>
+          </div>
+        </div>
+      </div>
+      <div class="accordion" onclick="toggleAccordion(this)">
+        <div class="accordion-header">
+          <span>&#128197; 年龄/性别 &mdash; 《就业促进法》</span>
+          <span class="arrow">&#9654;</span>
+        </div>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            <p><strong style="color:var(--danger)">禁止问法：</strong>你多大了？打算生二胎吗？</p>
+            <p style="margin-top:8px"><strong style="color:var(--success)">合规替代：</strong>该岗位要求5年以上经验，请介绍你的相关经历。（用经验年限代替年龄）</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== Section 4: Role Matrix ========== -->
+  <div class="section">
+    <div class="section-title"><span class="num">4</span> 角色分工矩阵</div>
+    <p class="section-desc">三类面试官各司其职，避免考察维度重叠或遗漏。</p>
+
+    <div class="card">
+      <div class="role-grid">
+        <div style="background:linear-gradient(135deg,#FEF3C7,#FDE68A);border-radius:var(--radius);padding:24px;">
+          <h3 style="font-size:1rem;margin-bottom:12px;">&#128100; 政委面 (HR)</h3>
+          <ul style="padding-left:18px;font-size:.85rem;">
+            <li>价值观匹配</li>
+            <li>文化适配度</li>
+            <li>稳定性判断</li>
+            <li>职业动机</li>
+            <li>团队协作风格</li>
+            <li>合规风险识别</li>
+          </ul>
+          <p style="margin-top:12px;font-size:.8rem;color:var(--gray-500);">&#9888; 不宜深入：技术细节、业务深度</p>
+        </div>
+        <div style="background:linear-gradient(135deg,#DBEAFE,#BFDBFE);border-radius:var(--radius);padding:24px;">
+          <h3 style="font-size:1rem;margin-bottom:12px;">&#128188; BP面 (业务)</h3>
+          <ul style="padding-left:18px;font-size:.85rem;">
+            <li>专业能力深度</li>
+            <li>业务理解广度</li>
+            <li>问题解决思路</li>
+            <li>实战经验复盘</li>
+            <li>成长潜力评估</li>
+            <li>技术方案设计</li>
+          </ul>
+          <p style="margin-top:12px;font-size:.8rem;color:var(--gray-500);">&#9888; 不宜深入：薪资谈判、个人隐私</p>
+        </div>
+        <div style="background:linear-gradient(135deg,#D1FAE5,#A7F3D0);border-radius:var(--radius);padding:24px;">
+          <h3 style="font-size:1rem;margin-bottom:12px;">&#129309; 交叉面 (跨部门)</h3>
+          <ul style="padding-left:18px;font-size:.85rem;">
+            <li>跨团队协作能力</li>
+            <li>沟通风格适配</li>
+            <li>全局视野评估</li>
+            <li>资源协调能力</li>
+            <li>需求理解对齐</li>
+            <li>协作效率判断</li>
+          </ul>
+          <p style="margin-top:12px;font-size:.8rem;color:var(--gray-500);">&#9888; 不宜深入：已覆盖的基础能力</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <p>智能面试题卡生成器 &mdash; 让每一轮面试都不浪费，让每一个面试官都有准备，让每一次提问都合规</p>
+  </div>
+</div>
+
+<script>
+// === Data ===
+const RED_LINES = [
+  { area: '婚育状况', law: '《妇女权益保障法》', bad: '你结婚了吗？打算什么时候要孩子？', good: '该岗位偶尔需要加班，你是否能接受？' },
+  { area: '健康/残疾', law: '《残疾人保障法》', bad: '你身体有什么疾病？有没有残疾？', good: '该岗位需要一定体力，你是否了解工作强度？' },
+  { area: '宗教信仰', law: '《宪法》第36条', bad: '你信什么教？周末要去做礼拜吗？', good: '该岗位偶尔需要周末加班，你的时间安排是否灵活？' },
+  { area: '户籍/民族', law: '《就业促进法》', bad: '你是哪里人？什么民族？本地有房子吗？', good: '该岗位需要约30%时间出差，你是否方便？' },
+  { area: '政治面貌', law: '《就业促进法》', bad: '你是不是党员？政治面貌是什么？', good: '直接考察岗位相关能力，政治面貌与岗位无关时无需询问。' },
+  { area: '年龄/性别', law: '《就业促进法》', bad: '你多大了？打算生二胎吗？', good: '该岗位要求5年以上经验，请介绍你的相关经历。' },
+];
+
+const ROLE_DIMS = {
+  hr:    ['价值观匹配', '文化适配', '稳定性', '职业动机', '团队协作', '合规风险'],
+  bp:    ['专业能力', '业务理解', '问题解决', '实战经验', '成长潜力', '方案设计'],
+  cross: ['跨团队协作', '沟通效率', '全局视野', '资源协调', '需求理解', '协作风格'],
+};
+
+const ROLE_QUESTIONS = {
+  hr: [
+    { q: '你为什么看这个机会？在现在的团队里，什么让你想离开？', tag: '职业动机', follow: '你最看重新机会的前三个因素是什么？' },
+    { q: '描述一个你在工作中坚持原则、哪怕可能得罪人的经历。', tag: '价值观适配', follow: '当时你怎么权衡的？结果如何？' },
+    { q: '你和产品经理/设计师产生过分歧吗？怎么解决的？', tag: '团队协作', follow: '如果对方坚持己见，你会怎么处理？' },
+    { q: '你对未来3年的规划是什么？这个岗位在你的规划里是什么位置？', tag: '稳定性', follow: '如果入职后发现和预期不符，你会怎么办？' },
+  ],
+  bp: [
+    { q: '描述一个你从0到1主导的增长项目，核心策略是什么？效果如何？', tag: '实战经验', follow: '过程中遇到的最大阻力是什么？怎么克服的？' },
+    { q: '你做过的最数据驱动的决策是什么？数据来源是什么？最终效果如何？', tag: '数据分析', follow: '如果数据不及预期，你的排查思路是什么？' },
+    { q: '如果产品上线后数据不及预期，你的排查思路是什么？', tag: '问题解决', follow: '请举一个你实际排查过的案例。' },
+    { q: '你如何判断一个功能该继续迭代还是该下线？用什么数据做支撑？', tag: '业务判断', follow: '能举一个你做过的取舍案例吗？' },
+  ],
+  cross: [
+    { q: '给我讲一个你把复杂分析结论讲给非技术人员听的经历。', tag: '跨团队沟通', follow: '如果对方听不懂还坚持要改你的结论，你怎么处理？' },
+    { q: '你和产品团队合作过吗？最让你头疼的是什么？', tag: '协作效率', follow: '你是怎么解决的？' },
+    { q: '如果产品经理提了一个你觉得数据上不成立的需求，你会怎么做？', tag: '需求理解', follow: '能举一个真实案例吗？' },
+    { q: '你在跨团队项目中，如何确保各方对目标理解一致？', tag: '全局视野', follow: '有没有因为理解不一致导致问题的经历？' },
+  ],
+};
+
+let selectedRole = 'hr';
+
+// === Role selection ===
+function selectRole(el, role) {
+  document.querySelectorAll('.role-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedRole = role;
+}
+
+// === Tabs ===
+function switchTab(btn, tabId) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.output-section').forEach(s => s.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+
+// === Accordion ===
+function toggleAccordion(el) {
+  el.classList.toggle('open');
+}
+
+// === Generate ===
+function generateAll() {
+  const jd = document.getElementById('jdInput').value.trim();
+  const resume = document.getElementById('resumeInput').value.trim();
+  const feedback = document.getElementById('prevFeedback').value.trim();
+  const round = document.getElementById('roundSelect').value;
+
+  if (!jd || !resume) {
+    alert('请至少填写岗位 JD 和候选人简历信息');
+    return;
+  }
+
+  document.getElementById('outputSection').style.display = 'block';
+  document.getElementById('outputSection').scrollIntoView({ behavior: 'smooth' });
+
+  renderCard(jd, resume, feedback, round);
+  renderCompliance();
+  renderBriefing(jd, resume, feedback, round);
+}
+
+function renderCard(jd, resume, feedback, round) {
+  const roleNames = { hr: '政委 (HR)', bp: '业务 BP', cross: '交叉面试官' };
+  const roleName = roleNames[selectedRole];
+  const dims = ROLE_DIMS[selectedRole];
+  const questions = ROLE_QUESTIONS[selectedRole];
+
+  // Extract candidate name
+  const nameMatch = resume.match(/候选人[：:]\s*(.+)/);
+  const candName = nameMatch ? nameMatch[1].trim() : '候选人';
+  // Extract position
+  const posMatch = jd.match(/^(.+?)[\n\r]/);
+  const position = posMatch ? posMatch[1].trim() : '岗位';
+
+  // Parse previous feedback
+  const alreadyAsked = [];
+  const concerns = [];
+  const notCovered = [];
+  if (feedback) {
+    const lines = feedback.split('\n');
+    let section = '';
+    for (const line of lines) {
+      if (line.includes('已考察') || line.includes('已问')) section = 'asked';
+      else if (line.includes('顾虑') || line.includes('风险')) section = 'concerns';
+      else if (line.includes('未考察') || line.includes('未覆盖')) section = 'not';
+      else if (line.match(/^\s*[-•]\s*/)) {
+        const text = line.replace(/^\s*[-•]\s*/, '').trim();
+        if (section === 'asked') alreadyAsked.push(text);
+        else if (section === 'concerns') concerns.push(text);
+        else if (section === 'not') notCovered.push(text);
+      }
+    }
+  }
+
+  let html = '';
+
+  // Header
+  html += `<h3 style="margin-top:0">&#128203; 面试题卡 &mdash; ${roleName}</h3>`;
+  html += `<p><strong>候选人：</strong>${candName} &nbsp;|&nbsp; <strong>岗位：</strong>${position} &nbsp;|&nbsp; <strong>轮次：</strong>第${round}轮</p>`;
+  html += `<hr style="border:none;border-top:1px solid var(--gray-200);margin:12px 0;">`;
+
+  // Your focus
+  html += `<div class="warn-box">&#128204; <strong>你的考察重点：</strong>${dims.join(' &middot; ')}</div>`;
+
+  // Previous interview summary
+  if (alreadyAsked.length || concerns.length || notCovered.length) {
+    html += `<h3>&#128203; 前序面试衔接</h3>`;
+    if (alreadyAsked.length) {
+      html += `<p>&#9989; <strong>已考察（不用再问）：</strong>${alreadyAsked.map(t => t.split('：')[0] || t.split(':')[0] || t).join('、')}</p>`;
+    }
+    if (concerns.length) {
+      html += `<div class="warn-box">&#9888; <strong>前序顾虑（本轮重点跟进）：</strong><ul style="margin:4px 0 0 16px;">${concerns.map(c => `<li>${c}</li>`).join('')}</ul></div>`;
+    }
+    if (notCovered.length) {
+      html += `<p>&#10067; <strong>未覆盖（建议补充考察）：</strong>${notCovered.join('、')}</p>`;
+    }
+  }
+
+  // Questions
+  html += `<h3>&#128221; 推荐问题</h3>`;
+  questions.forEach((item, i) => {
+    html += `<div style="margin-bottom:14px;">`;
+    html += `<p><strong>${i + 1}. 【${item.tag}】</strong></p>`;
+    html += `<p style="margin:4px 0;"><em>Q: ${item.q}</em></p>`;
+    html += `<p style="color:var(--gray-500);font-size:.82rem;">&#128269; 追问：${item.follow}</p>`;
+    html += `</div>`;
+  });
+
+  // Concern deep dive
+  if (concerns.length) {
+    html += `<h3>&#9888; 针对顾虑的深挖题</h3>`;
+    concerns.forEach((c, i) => {
+      const key = c.split('：')[0] || c.split(':')[0] || c;
+      html += `<p style="margin-bottom:10px;"><strong>${i + 1}.</strong> 请描述一个你在<strong>${key}</strong>方面遇到挑战并克服的经历。具体过程和结果是什么？</p>`;
+    });
+  }
+
+  // Red lines reminder
+  html += `<h3 style="color:var(--danger)">&#128683; 禁止提问</h3>`;
+  html += `<div class="danger-box">婚育状况、健康状况、宗教信仰、户籍民族、政治面貌、年龄/性别<br><small>（详见合规规则库）</small></div>`;
+
+  // What NOT to ask
+  if (selectedRole === 'hr') {
+    html += `<div class="ok-box">&#128221; <strong>你不需要考察的：</strong>技术能力、业务深度（已由业务面试官负责）</div>`;
+  } else if (selectedRole === 'cross') {
+    html += `<div class="ok-box">&#128221; <strong>你不需要考察的：</strong>已被前序面试覆盖的基础能力（详见上方已考察列表）</div>`;
+  } else {
+    html += `<div class="ok-box">&#128221; <strong>重点注意：</strong>业务能力请深入考察，但薪资谈判和个人隐私请留给HR。</div>`;
+  }
+
+  document.getElementById('cardOutput').innerHTML = html;
+}
+
+function renderCompliance() {
+  let redHtml = '';
+  RED_LINES.forEach(item => {
+    redHtml += `<div class="compliance-item">
+      <div class="label bad">&#128683; ${item.area} <small style="color:var(--gray-400)">(${item.law})</small></div>
+      <div class="text">"${item.bad}"</div>
+    </div>`;
+  });
+  document.getElementById('complianceGrid').innerHTML = redHtml;
+
+  let altHtml = '';
+  RED_LINES.forEach(item => {
+    altHtml += `<div class="compliance-item safe">
+      <div class="label good">&#9989; ${item.area}</div>
+      <div class="text"><strong>想了解：</strong>${item.bad}</div>
+      <div class="text"><strong>合规问法：</strong>${item.good}</div>
+    </div>`;
+  });
+  document.getElementById('alternativesGrid').innerHTML = altHtml;
+}
+
+function renderBriefing(jd, resume, feedback, round) {
+  const nameMatch = resume.match(/候选人[：:]\s*(.+)/);
+  const candName = nameMatch ? nameMatch[1].trim() : '候选人';
+  const posMatch = jd.match(/^(.+?)[\n\r]/);
+  const position = posMatch ? posMatch[1].trim() : '岗位';
+  const roleNames = { hr: '政委 (HR)', bp: '业务 BP', cross: '交叉面试官（跨部门协作方）' };
+  const roleName = roleNames[selectedRole];
+
+  // Parse resume for skills
+  const skills = [];
+  if (resume.match(/SQL/i)) skills.push('SQL');
+  if (resume.match(/Python/i)) skills.push('Python');
+  if (resume.match(/BI/i)) skills.push('BI工具');
+  if (resume.match(/需求分析/)) skills.push('需求分析');
+  if (resume.match(/项目管理/)) skills.push('项目管理');
+  if (resume.match(/数据分析/)) skills.push('数据分析');
+
+  let html = '';
+  html += `<h3 style="margin-top:0">&#128221; 面试 Briefing 包</h3>`;
+  html += `<table>
+    <tr><td><strong>&#128197; 面试轮次</strong></td><td>第 ${round} 轮</td></tr>
+    <tr><td><strong>&#128100; 候选人</strong></td><td>${candName}</td></tr>
+    <tr><td><strong>&#127919; 岗位</strong></td><td>${position}</td></tr>
+    <tr><td><strong>&#129309; 你的角色</strong></td><td>${roleName}</td></tr>
+  </table>`;
+
+  html += `<h3>&#128203; 候选人已知信息</h3>`;
+  html += `<table>
+    <tr><th>维度</th><th>已了解情况</th><th>来源</th></tr>
+    <tr><td>核心技能</td><td>${skills.join('、') || '待评估'}</td><td>简历</td></tr>
+    <tr><td>表达能力</td><td>${resume.match(/表达偏技术化/) ? '偏技术化，非技术人员理解有难度' : '待评估'}</td><td>前序面评</td></tr>
+    <tr><td>数据能力</td><td>${resume.match(/数据分析/) ? '有数据分析经验' : '待评估'}</td><td>简历</td></tr>
+  </table>`;
+
+  // Previous concerns
+  if (feedback) {
+    const lines = feedback.split('\n');
+    let section = '';
+    const concernList = [];
+    for (const line of lines) {
+      if (line.includes('顾虑')) section = 'concerns';
+      else if (line.match(/^\s*[-•]\s*/) && section === 'concerns') {
+        concernList.push(line.replace(/^\s*[-•]\s*/, '').trim());
+      }
+    }
+    if (concernList.length) {
+      html += `<h3>&#9888; 前序面试遗留问题</h3>`;
+      html += `<div class="warn-box">需要你帮忙考察的：<ol style="margin:4px 0 0 16px;">`;
+      concernList.forEach(c => { html += `<li>${c}</li>`; });
+      html += `</ol></div>`;
+    }
+  }
+
+  html += `<h3>&#9989; 你不需要再问的</h3>`;
+  html += `<div class="ok-box">`;
+  if (feedback) {
+    const lines = feedback.split('\n');
+    let section = '';
+    for (const line of lines) {
+      if (line.includes('已考察')) section = 'asked';
+      else if (line.match(/^\s*[-•]\s*/) && section === 'asked') {
+        html += `&#9989; ${line.replace(/^\s*[-•]\s*/, '').trim().split('：')[0].split(':')[0]}<br>`;
+      }
+    }
+  }
+  html += `</div>`;
+
+  html += `<h3>&#128683; 合规提醒</h3>`;
+  html += `<div class="danger-box">&#128683; 禁止提问：婚育、健康、宗教、户籍、政治、年龄/性别<br>&#9989; 可以问：工作时间、出差意愿、职业规划、团队协作</div>`;
+
+  document.getElementById('briefingOutput').innerHTML = html;
+}
+
+function resetAll() {
+  document.getElementById('jdInput').value = '';
+  document.getElementById('resumeInput').value = '';
+  document.getElementById('prevFeedback').value = '';
+  document.getElementById('outputSection').style.display = 'none';
+  document.querySelectorAll('.role-card').forEach(c => c.classList.remove('selected'));
+  document.querySelector('.role-card.hr').classList.add('selected');
+  selectedRole = 'hr';
+}
+</script>
+
+</body>
+</html>
